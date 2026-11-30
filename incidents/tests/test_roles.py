@@ -73,3 +73,8 @@ class RolePolicyTests(TestCase):
         self.assertContains(response, "Dossou Sossi")
         self.assertContains(response, "Incident Desk")
         self.assertContains(response, "MyMovieShelf")
+        self.assertContains(response, "Mon CV")
+
+        self.client.force_login(self.reporter)
+        response = self.client.get(reverse("incidents:list"))
+        self.assertNotContains(response, "Mon CV")
