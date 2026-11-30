@@ -60,7 +60,15 @@ class RolePolicyTests(TestCase):
         self.assertNotContains(response, payload)
         self.assertContains(response, "&lt;script&gt;")
 
-    def test_homepage_is_public_and_has_cv_projects(self):
+    def test_cv_is_reserved_for_administrators(self):
+        response = self.client.get(reverse("home"))
+        self.assertRedirects(response, f"{reverse('login')}?next={reverse('home')}")
+
+        self.client.force_login(self.reporter)
+        response = self.client.get(reverse("home"))
+        self.assertRedirects(response, reverse("incidents:list"))
+
+        self.client.force_login(self.administrator)
         response = self.client.get(reverse("home"))
         self.assertContains(response, "Dossou Sossi")
         self.assertContains(response, "Incident Desk")
