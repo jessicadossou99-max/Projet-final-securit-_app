@@ -74,10 +74,14 @@ jobs:
           for i in {1..20}; do curl --fail --silent http://127.0.0.1:8000/ && exit 0; sleep 1; done
           cat server.log
           exit 1
+      - name: Prepare writable ZAP report directory
+        run: |
+          mkdir -p zap-report
+          chmod 777 zap-report
       - name: Baseline scan only the disposable local URL
-        run: docker run --network host --rm -v "$PWD:/zap/wrk/:rw" zaproxy/zap-stable zap-baseline.py -t http://127.0.0.1:8000/ -r zap-baseline-report.html -I
+        run: docker run --network host --rm -v "$PWD/zap-report:/zap/wrk/:rw" zaproxy/zap-stable zap-baseline.py -t http://127.0.0.1:8000/ -r zap-baseline-report.html -I
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: zap-baseline-report
-          path: zap-baseline-report.html
+          path: zap-report/zap-baseline-report.html
